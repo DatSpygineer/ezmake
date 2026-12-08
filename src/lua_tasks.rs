@@ -91,7 +91,7 @@ fn lua_get_all_tasks(lua: &Lua, _:()) -> LuaResult<Table> {
 
 pub fn execute_task(lua: &mut LuaHandler, name: String, args: Vec<String>) -> LuaResult<()> {
     let state = lua.state().clone();
-    state.globals().get::<Function>("run_tasks")?.call((name, args))
+    state.globals().get::<Function>("run_task")?.call((name, args))
 }
 
 pub fn lua_tasks_register(lua: &Lua) -> LuaResult<()> {

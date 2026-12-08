@@ -192,6 +192,16 @@ impl UserData for LuaFile {
                 return Err(LuaError::RuntimeError("File is not open or is invalid".to_string()));
             }
         });
+        methods.add_method_mut("flush", |_, this, _:()| -> LuaResult<()> {
+            if let Some(file) = this.file.as_mut() {
+                match file.flush() {
+                    Ok(_) => Ok(()),
+                    Err(e) => Err(LuaError::RuntimeError(e.to_string()))
+                }
+            } else {
+                return Err(LuaError::RuntimeError("File is not open or is invalid".to_string()));
+            }
+        });
     }
 }
 
@@ -342,6 +352,24 @@ fn lua_os_is_unix(_: &Lua, _: ()) -> LuaResult<bool> {
 fn lua_os_is_posix(_: &Lua, _: ()) -> LuaResult<bool> {
     Ok(cfg!(unix) || cfg!(target_os = "linux") || cfg!(target_os = "macos"))
 }
+fn lua_os_name(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::OS))
+}
+fn lua_os_family(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::FAMILY))
+}
+fn lua_os_arch(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::ARCH))
+}
+fn lua_os_dllext(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::DLL_EXTENSION))
+}
+fn lua_os_dllprefix(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::DLL_PREFIX))
+}
+fn lua_os_exeext(_: &Lua, _: ()) -> LuaResult<String> {
+    Ok(String::from(env::consts::EXE_EXTENSION))
+}
 
 pub fn lua_os_register(state: &Lua) -> LuaResult<()> {
     let os_module = state.create_table()?;
@@ -367,6 +395,13 @@ pub fn lua_os_register(state: &Lua) -> LuaResult<()> {
     os_module.set("is_macos", state.create_function(lua_os_is_macos)?)?;
     os_module.set("is_unix", state.create_function(lua_os_is_unix)?)?;
     os_module.set("is_posix", state.create_function(lua_os_is_posix)?)?;
+
+    os_module.set("name", state.create_function(lua_os_name)?)?;
+    os_module.set("family", state.create_function(lua_os_family)?)?;
+    os_module.set("arch", state.create_function(lua_os_arch)?)?;
+    os_module.set("dllext", state.create_function(lua_os_dllext)?)?;
+    os_module.set("dllprefix", state.create_function(lua_os_dllprefix)?)?;
+    os_module.set("exeext", state.create_function(lua_os_exeext)?)?;
 
     state.globals().set("os", os_module)?;
 
