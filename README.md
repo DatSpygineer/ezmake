@@ -10,10 +10,10 @@ Simply just run `cargo build`
 **TODO**: Expain more about the build artifacts
 
 ## How to use
-Define your tasks in a `make.lua` file (see the example or documention) (**TODO**: Create documentation)
+Define your tasks in a `make.lua` file (see the example or the [User Guide](docs/userguide.md))
 You can execute tasks using the command line command `ezmake my_task arg1 arg2`.
 
-If you need more information about the arguments, use `ezmake -h` or `ezmake --help`.
+If you need more information about the arguments, use `ezmake -h` or `ezmake --help`, or check the [User Guide](docs/userguide.md).
 
 ## Why?
 I have been working with make for quite a long time now, and even after years, it doesn't fails to frustrate me at times.
