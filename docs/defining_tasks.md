@@ -45,13 +45,45 @@ add_task_override {
 You can define frequently used tasks in a module, and override it inside the projects.
 
 ```lua
+-- api.lua
+
 add_task {
     name = "clean",
     help_text = "Clean build artifacts",
     action = function(self, base, args)
         for _, p in ipairs(path.glob(path.join { project_root_dir(), "build", "*.o" })) do
-            os.remove()
+            os.remove(p)
         end
     end
 }
+
+-- make.lua
+
+add_task_override {
+    name = "clean",
+    -- When "help_text" is not defined, will inherit it from the base task --
+    -- Same with "depends" --
+    action = function(self, base, args)
+        for _, p in ipairs(path.glob(path.join { project_root_dir(), "generated", "*.c" })) do
+            os.remove(p)
+        end
+
+        base:action(nil, args) -- call to base task action
+    end
+}
+
 ```
+
+If you want to prevent your tasks to be overridden, you can defined them as "sealed".
+Sealed functions does not have argument "base".
+
+```lua
+add_task_sealed {
+    name = "example",
+    action = function(self, args)
+        print("Hello world!")
+    end
+}
+```
+
+When calling `add_task_override` with the same name as the sealed task, you'll get a task redefinition error.
