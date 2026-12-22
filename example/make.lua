@@ -1,3 +1,5 @@
+local my_module = import "my_module"
+
 add_task {
 	name = "before_test",
 	help_text = "Runs before task 'test'",
@@ -11,6 +13,6 @@ add_task {
 	help_text = "This is a test task",
 	depends = { "before_test" },
 	action = function(self, base, args)
-		print("Hello world!")
+		print("Hello " .. my_module.NAME .. "!")
 	end
 }
