@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::process::exit;
-use mlua::{Function, ObjectLike, Table, Value};
+use mlua::{Function, Table, Value};
 use crate::lua_handler::LuaHandler;
 
 mod lua_handler;

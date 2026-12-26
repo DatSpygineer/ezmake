@@ -1,4 +1,4 @@
-use mlua::{Function, Lua, ObjectLike, Table, Value};
+use mlua::{Function, Lua, Table, Value};
 use mlua::prelude::{LuaError, LuaResult};
 use crate::lua_handler::LuaHandler;
 

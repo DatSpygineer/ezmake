@@ -1,11 +1,9 @@
 use std::{env, fs};
-use std::collections::HashMap;
-use std::fs::{metadata, File, OpenOptions};
-use std::io::{BufRead, BufReader, BufWriter, Read, Seek, SeekFrom, Write};
-use std::os::linux::raw::stat;
+use std::fs::{File, OpenOptions};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::PathBuf;
 use std::str::FromStr;
-use mlua::{Error, FromLuaMulti, Lua, LuaString, MetaMethod, MultiValue, Table, UserData, UserDataMethods, Value};
+use mlua::{Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 use mlua::prelude::{LuaError, LuaResult};
 
 #[derive(Copy, Clone, Debug)]
@@ -253,7 +251,7 @@ fn lua_os_pushenv(lua: &Lua, args: Table) -> LuaResult<Table> {
             }
         }
     }
-    let prev_env_unwind_fn = |lua: &Lua, this: Table| -> LuaResult<()> {
+    let prev_env_unwind_fn = |_: &Lua, this: Table| -> LuaResult<()> {
         for pair in this.pairs::<String, Value>() {
             let (key, value) = pair?;
             if key == "$CWD" {
@@ -268,7 +266,7 @@ fn lua_os_pushenv(lua: &Lua, args: Table) -> LuaResult<Table> {
         }
         Ok(())
     };
-    let prev_env_chdir = |lua: &Lua, args: (Table, String)| -> LuaResult<()> {
+    let prev_env_chdir = |_: &Lua, args: (Table, String)| -> LuaResult<()> {
         let this = args.0;
         let value = args.1;
         if !this.contains_key("$CWD").unwrap_or(false) {
@@ -444,7 +442,7 @@ mod tests {
         assert!(result.is_ok());
         assert!(result.unwrap());
 
-        fs::create_dir("test");
+        fs::create_dir("test").unwrap();
         let result = state.load(
             r#"
             local original_value = os.getenv('TEST')

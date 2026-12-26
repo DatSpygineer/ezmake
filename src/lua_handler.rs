@@ -2,9 +2,8 @@ use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
 use std::rc::Rc;
-use mlua::{FromLuaMulti, Lua, ObjectLike, StdLib, Table, Value};
-use mlua::chunk::Chunk;
-use mlua::prelude::{LuaError, LuaResult, LuaValue};
+use mlua::{FromLuaMulti, Lua, StdLib, Table, Value};
+use mlua::prelude::{LuaError, LuaResult};
 use crate::lua_os_module::lua_os_register;
 use crate::lua_paths_module::lua_paths_register;
 use crate::lua_tasks::lua_tasks_register;
@@ -89,7 +88,7 @@ impl LuaHandler {
             }
         })?)?;
 
-        state.globals().set("shell", state.create_function(|lua, cmd: Vec<String>| -> LuaResult<i32> {
+        state.globals().set("shell", state.create_function(|_, cmd: Vec<String>| -> LuaResult<i32> {
             match std::process::Command::new(cmd[0].clone()).args(&cmd[1..]).spawn()?.wait() {
                 Ok(exit_status) => Ok(exit_status.code().unwrap_or(-1)),
                 Err(e) => Err(LuaError::RuntimeError(format!("Failed to spawn process: {}", e)))
@@ -108,6 +107,9 @@ impl LuaHandler {
 }
 
 mod tests {
+    use std::fs;
+    use std::fs::OpenOptions;
+    use std::io::Write;
     use mlua::Table;
     use crate::lua_handler::LuaHandler;
 
@@ -133,5 +135,32 @@ mod tests {
         let result = args_unwrapped.get::<String>("test".to_string());
         assert!(result.is_ok(), "{:?}", result);
         assert_eq!(result.unwrap().clone(), "2".to_string());
+
+        // Reset state
+        let lua = LuaHandler::new().unwrap();
+        let state = lua.state();
+
+        if fs::exists("test").unwrap_or(false) {
+            fs::remove_dir_all("test").unwrap();
+        }
+
+        fs::create_dir("test").unwrap();
+        let mut f = OpenOptions::new().write(true).create(true).create_new(true).open("test/init.lua").unwrap();
+        f.write("return { test = function() return 'test' end }".as_bytes()).unwrap();
+
+        let result = state.load("local test = import 'test'\nassert(test and test.test)\nreturn test.test()").eval::<String>();
+        assert!(result.is_ok(), "{:?}", result);
+        assert_eq!(result.unwrap(), "test".to_string());
+
+        fs::rename("test/init.lua", "test/test.lua").unwrap();
+
+        let result = state.load("local test = import 'test/test'\nassert(test and test.test)\nreturn test.test()").eval::<String>();
+        assert!(result.is_err(), "{:?}", result);
+
+        let result = state.load("local test = import 'test/test.lua'\nassert(test and test.test)\nreturn test.test()").eval::<String>();
+        assert!(result.is_ok(), "{:?}", result);
+        assert_eq!(result.unwrap(), "test".to_string());
+
+        fs::remove_dir_all("test").unwrap();
     }
 }
