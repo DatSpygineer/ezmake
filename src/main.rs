@@ -101,6 +101,8 @@ fn main() {
                 exit(1);
             }
 
+            lua.state().globals().set("project_root_path", script_base_dir.to_str().unwrap().to_string()).expect("Failed to define global 'project_root_path'");
+
             match lua.load::<Value>(&script_path) {
                 Ok(_) => {
                     if show_help {

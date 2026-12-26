@@ -14,6 +14,14 @@ fn lua_load_with_env<T : FromLuaMulti>(lua: &Lua, script_path: &PathBuf) -> LuaR
     meta.set("__index", lua.globals())?;
     env.set_metatable(Some(meta))?;
 
+    if env.contains_key("current_script_path").unwrap_or(false) {
+        if let Ok(value) = env.get::<String>("current_script_path") {
+            env.set("parent_script_path", value)?;
+        }
+    } else {
+        env.set("parent_script_path", Value::Nil)?;
+    }
+
     env.set("current_script_path", script_path.to_str().unwrap())?;
 
     let mut script = String::new();
@@ -23,8 +31,6 @@ fn lua_load_with_env<T : FromLuaMulti>(lua: &Lua, script_path: &PathBuf) -> LuaR
     chunk = chunk.set_environment(env);
     chunk.eval::<T>()
 }
-
-
 
 pub struct LuaHandler {
     state: Rc<Lua>

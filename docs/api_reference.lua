@@ -280,3 +280,15 @@ function run_task(name, args) end
 --- Get all registered tasks.
 --- @return Table[string, Task] tasks Return a table of all available tasks.
 function get_all_tasks() return { } end
+
+--- Path to the currently executed script
+--- @type string
+current_script_path = ""
+
+--- Path to the script executed the current script, set to nil if this is the root script.
+--- @type string?
+parent_script_path = ""
+
+--- Root directory path of the current project.
+--- @type string
+project_root_path = ""
